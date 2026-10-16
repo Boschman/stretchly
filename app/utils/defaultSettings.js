@@ -39,6 +39,7 @@ export default {
   naturalBreaks: true,
   naturalBreaksInactivityResetTime: 300000,
   naturalBreaksCheckInterval: 2000,
+  breakIdleThreshold: 0,
   allScreens: true,
   useIdeasFromSettings: false,
   language: 'en',
