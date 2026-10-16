@@ -122,30 +122,30 @@ class BreaksPlanner extends EventEmitter {
     const miniBreakNotificationInterval = this.settings.get('miniBreakNotificationInterval')
     if (!shouldLongBreak && shouldMiniBreak) {
       if (miniBreakNotification) {
-        this.scheduler = new Scheduler(() => this.emit('startMiniBreakNotification'), interval - miniBreakNotificationInterval, 'startMiniBreakNotification')
+        this.scheduler = new Scheduler(() => this._emitBreakEvent('startMiniBreakNotification'), interval - miniBreakNotificationInterval, 'startMiniBreakNotification')
       } else {
-        this.scheduler = new Scheduler(() => this.emit('startMiniBreak'), interval, 'startMiniBreak')
+        this.scheduler = new Scheduler(() => this._emitBreakEvent('startMiniBreak'), interval, 'startMiniBreak')
       }
     } else if (shouldLongBreak && !shouldMiniBreak) {
       if (longBreakNotification) {
-        this.scheduler = new Scheduler(() => this.emit('startLongBreakNotification'), interval * (this.settings.get('longBreakInterval') + 1) - longBreakNotificationInterval, 'startLongBreakNotification')
+        this.scheduler = new Scheduler(() => this._emitBreakEvent('startLongBreakNotification'), interval * (this.settings.get('longBreakInterval') + 1) - longBreakNotificationInterval, 'startLongBreakNotification')
       } else {
-        this.scheduler = new Scheduler(() => this.emit('startLongBreak'), interval * (this.settings.get('longBreakInterval') + 1), 'startLongBreak')
+        this.scheduler = new Scheduler(() => this._emitBreakEvent('startLongBreak'), interval * (this.settings.get('longBreakInterval') + 1), 'startLongBreak')
       }
     } else if (shouldLongBreak && shouldMiniBreak) {
       this.breakNumber = this.breakNumber + 1
       const longBreakInterval = this.settings.get('longBreakInterval') + 1
       if (this.breakNumber % longBreakInterval === 0) {
         if (longBreakNotification) {
-          this.scheduler = new Scheduler(() => this.emit('startLongBreakNotification'), interval - longBreakNotificationInterval, 'startLongBreakNotification')
+          this.scheduler = new Scheduler(() => this._emitBreakEvent('startLongBreakNotification'), interval - longBreakNotificationInterval, 'startLongBreakNotification')
         } else {
-          this.scheduler = new Scheduler(() => this.emit('startLongBreak'), interval, 'startLongBreak')
+          this.scheduler = new Scheduler(() => this._emitBreakEvent('startLongBreak'), interval, 'startLongBreak')
         }
       } else {
         if (miniBreakNotification) {
-          this.scheduler = new Scheduler(() => this.emit('startMiniBreakNotification'), interval - miniBreakNotificationInterval, 'startMiniBreakNotification')
+          this.scheduler = new Scheduler(() => this._emitBreakEvent('startMiniBreakNotification'), interval - miniBreakNotificationInterval, 'startMiniBreakNotification')
         } else {
-          this.scheduler = new Scheduler(() => this.emit('startMiniBreak'), interval, 'startMiniBreak')
+          this.scheduler = new Scheduler(() => this._emitBreakEvent('startMiniBreak'), interval, 'startMiniBreak')
         }
       }
     }
@@ -157,7 +157,7 @@ class BreaksPlanner extends EventEmitter {
     const scheduledBreakType = this.scheduledBreakType
     const breakNotificationInterval = this.settings.get(`${scheduledBreakType}NotificationInterval`)
     const eventName = `start${scheduledBreakType.charAt(0).toUpperCase() + scheduledBreakType.slice(1)}`
-    this.scheduler = new Scheduler(() => this.emit(eventName), breakNotificationInterval, eventName)
+    this.scheduler = new Scheduler(() => this._emitBreakEvent(eventName), breakNotificationInterval, eventName)
     this.scheduler.plan()
   }
 
@@ -174,7 +174,7 @@ class BreaksPlanner extends EventEmitter {
       postponeTime = this.settings.get(`${scheduledBreakType}PostponeTime`)
       eventName = `start${scheduledBreakType.charAt(0).toUpperCase() + scheduledBreakType.slice(1)}`
     }
-    this.scheduler = new Scheduler(() => this.emit(eventName), postponeTime, eventName)
+    this.scheduler = new Scheduler(() => this._emitBreakEvent(eventName), postponeTime, eventName)
     this.scheduler.plan()
     this.emit('updateToolTip')
   }
@@ -236,6 +236,16 @@ class BreaksPlanner extends EventEmitter {
       if (this.settings.get('naturalBreaks')) this.naturalBreaksManager.start()
       if (this.settings.get('monitorDnd')) this.dndManager.start()
       this.appExclusionsManager.reinitialize(this.settings)
+    }
+  }
+
+  _emitBreakEvent (eventName) {
+    if (this.naturalBreaksManager.isIdleBeyondBreakThreshold) {
+      log.info(`Stretchly: skipping ${eventName} because of idle time`)
+      this.nextBreak()
+      this.emit('updateToolTip')
+    } else {
+      this.emit(eventName)
     }
   }
 
