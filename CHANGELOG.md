@@ -16,6 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `currentTimeInBreaksFontSize` advanced preference to change the clock's font size in breaks
 - CLI command and shortcut to start the last break again
 - option to postpone breaks while idle for longer than a set time, e.g. while watching a video
+- pause breaks while a video is playing on macOS, on by default
 
 ### Fixed
 - detect Do Not Disturb on macOS 27 and later using active Focus assertions, with Full Disk Access guidance when access is denied
