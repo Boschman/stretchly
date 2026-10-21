@@ -69,6 +69,7 @@ function formatCurrentTime (format, dateTime = DateTime.local()) {
 }
 
 function minutesRemaining (milliseconds) {
+  if (milliseconds === null) return null
   return Math.round(milliseconds / 60000.0)
 }
 

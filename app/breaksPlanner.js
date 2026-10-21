@@ -358,6 +358,16 @@ class BreaksPlanner extends EventEmitter {
     return null
   }
 
+  get timeToNextLongBreak () {
+    const timeToNextBreak = this.timeToNextBreak
+    if (timeToNextBreak === null || !this.settings.get('longBreak')) return null
+    const reference = this.scheduler.reference
+    if (reference === 'startLongBreak' || reference === 'startLongBreakNotification') return timeToNextBreak
+    const longBreakInterval = this.settings.get('longBreakInterval') + 1
+    const miniBreaksLeft = longBreakInterval - this.breakNumber % longBreakInterval
+    return timeToNextBreak + miniBreaksLeft * (this.settings.get('miniBreakDuration') + this.settings.get('miniBreakInterval'))
+  }
+
   get _progressInterval () {
     if (!this.scheduler) return null
     const { reference, delay } = this.scheduler

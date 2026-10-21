@@ -17,6 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - CLI command and shortcut to start the last break again
 - option to postpone breaks while idle for longer than a set time, e.g. while watching a video
 - pause breaks while a video is playing in the active window on macOS, on by default
+- tray icon style showing the minutes left until the next Long break
 
 ### Fixed
 - detect Do Not Disturb on macOS 27 and later using active Focus assertions, with Full Disk Access guidance when access is denied
