@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - `currentTimeInBreaksFontSize` advanced preference to change the clock's font size in breaks
 - CLI command and shortcut to start the last break again
 - option to postpone breaks while idle for longer than a set time, e.g. while watching a video
-- pause breaks while a video is playing in the active window on macOS, on by default
+- pause breaks during a FaceTime call or while a video is playing in the active window on macOS, on by default
 - tray icon style showing the minutes left until the next Long break
 
 ### Fixed
