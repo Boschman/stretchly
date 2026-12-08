@@ -138,6 +138,50 @@ describe('breaksPlanner', function () {
     expect(breaksPlanner.timeToNextLongBreak).toBeNull()
   })
 
+  it('stops counting toward the next break while away longer than the grace period', () => {
+    const checkInterval = settings.get('naturalBreaksCheckInterval')
+    settings.set({ miniBreakInterval: 10000, breakIdleThreshold: 0 })
+    breaksPlanner.nextBreak()
+    vi.advanceTimersByTime(4000)
+    idleTime = 120000
+    vi.advanceTimersByTime(20000)
+    emitted.should.not.include('startMiniBreak')
+    breaksPlanner.scheduler.isFrozen.should.equal(true)
+    breaksPlanner.timeToNextBreak.should.equal(10000 - 4000 - checkInterval)
+    idleTime = 0
+    vi.advanceTimersByTime(checkInterval)
+    vi.advanceTimersByTime(10000 - 4000 - checkInterval - 1)
+    emitted.should.not.include('startMiniBreak')
+    vi.advanceTimersByTime(1)
+    emitted.should.include('startMiniBreak')
+  })
+
+  it('keeps counting while idle within the grace period', () => {
+    settings.set({ miniBreakInterval: 10000, breakIdleThreshold: 0 })
+    idleTime = 30000
+    breaksPlanner.nextBreak()
+    vi.advanceTimersByTime(10000)
+    emitted.should.include('startMiniBreak')
+  })
+
+  it('counts all time when the grace period is 0', () => {
+    settings.set({ miniBreakInterval: 10000, breakIdleThreshold: 0, activeTimeGracePeriod: 0 })
+    idleTime = 120000
+    breaksPlanner.nextBreak()
+    vi.advanceTimersByTime(10000)
+    emitted.should.include('startMiniBreak')
+  })
+
+  it('counts on again when idle monitoring is turned off while away', () => {
+    settings.set({ miniBreakInterval: 10000, breakIdleThreshold: 0 })
+    idleTime = 120000
+    breaksPlanner.nextBreak()
+    vi.advanceTimersByTime(4000)
+    breaksPlanner.naturalBreaks(false)
+    vi.advanceTimersByTime(10000)
+    emitted.should.include('startMiniBreak')
+  })
+
   afterEach(async () => {
     breaksPlanner.pause(1)
     breaksPlanner = null

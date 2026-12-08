@@ -67,6 +67,7 @@ class NaturalBreaksManager extends EventEmitter {
         this.isSchedulerCleared = true
         this.emit('clearBreakScheduler')
       }
+      this.emit('idleTimeChecked', idleTime)
       lastIdleTime = idleTime
     }, this.naturalBreaksCheckInterval)
   }

@@ -47,6 +47,15 @@ class BreaksPlanner extends EventEmitter {
       }
     })
 
+    this.naturalBreaksManager.on('idleTimeChecked', (idleTime) => {
+      const gracePeriod = this.settings.get('activeTimeGracePeriod')
+      if (gracePeriod > 0 && idleTime >= gracePeriod && this._isCountingDown) {
+        this.scheduler.freeze()
+      } else {
+        this.scheduler?.unfreeze()
+      }
+    })
+
     this.dndManager.on('dndStarted', () => {
       if (!this.isPaused && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak' && this.scheduler.reference !== null) {
         this.clear()
@@ -310,6 +319,7 @@ class BreaksPlanner extends EventEmitter {
       this.naturalBreaksManager.start()
     } else {
       this.naturalBreaksManager.stop()
+      this.scheduler?.unfreeze()
     }
   }
 
@@ -334,6 +344,11 @@ class BreaksPlanner extends EventEmitter {
 
   get _isSchedulingBreaks () {
     return !this.isPaused && this.scheduler.reference !== 'finishMiniBreak' && this.scheduler.reference !== 'finishLongBreak'
+  }
+
+  get _isCountingDown () {
+    return ['startMiniBreak', 'startLongBreak', 'startMiniBreakNotification', 'startLongBreakNotification']
+      .includes(this.scheduler?.reference)
   }
 
   get isPausedForVideo () {

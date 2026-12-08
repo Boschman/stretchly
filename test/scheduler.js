@@ -80,4 +80,44 @@ describe('scheduler', function () {
         resolve()
       }, 160)
     }))
+
+  describe('freezing', function () {
+    beforeEach(() => vi.useFakeTimers())
+    afterEach(() => vi.useRealTimers())
+
+    it('keeps the time left while frozen and resumes from there', () => {
+      const schedule = new Scheduler(() => { test = false }, 1000)
+      schedule.plan()
+      vi.advanceTimersByTime(300)
+      schedule.freeze()
+      vi.advanceTimersByTime(5000)
+      test.should.equal(true)
+      schedule.timeLeft.should.equal(700)
+      schedule.unfreeze()
+      vi.advanceTimersByTime(699)
+      test.should.equal(true)
+      vi.advanceTimersByTime(1)
+      test.should.equal(false)
+    })
+
+    it('does not run when cancelled while frozen', () => {
+      const schedule = new Scheduler(() => { test = false }, 1000)
+      schedule.plan()
+      schedule.freeze()
+      schedule.cancel()
+      schedule.unfreeze()
+      vi.advanceTimersByTime(2000)
+      test.should.equal(true)
+      schedule.isFrozen.should.equal(false)
+    })
+
+    it('stays frozen on correct()', () => {
+      const schedule = new Scheduler(() => { test = false }, 1000)
+      schedule.plan()
+      schedule.freeze()
+      schedule.correct()
+      vi.advanceTimersByTime(2000)
+      test.should.equal(true)
+    })
+  })
 })

@@ -4,11 +4,16 @@ class Scheduler {
     this.delay = delay
     this.func = func
     this.reference = reference
+    this.frozenAt = null
   }
 
   get timeLeft () {
     if (this.timer === null) return false
-    return this.now + this.delay - Date.now()
+    return this.now + this.delay - (this.frozenAt ?? Date.now())
+  }
+
+  get isFrozen () {
+    return this.frozenAt !== null
   }
 
   plan () {
@@ -16,8 +21,21 @@ class Scheduler {
     this.timer = setTimeout(this.func, this.delay)
   }
 
+  freeze () {
+    if (this.timer === null || this.isFrozen) return
+    clearTimeout(this.timer)
+    this.frozenAt = Date.now()
+  }
+
+  unfreeze () {
+    if (!this.isFrozen) return
+    this.now += Date.now() - this.frozenAt
+    this.frozenAt = null
+    this.timer = setTimeout(this.func, this.timeLeft)
+  }
+
   correct () {
-    if (this.timer === null) return
+    if (this.timer === null || this.isFrozen) return
     clearTimeout(this.timer)
     this.timer = setTimeout(this.func, this.timeLeft)
   }
@@ -25,6 +43,7 @@ class Scheduler {
   cancel () {
     clearTimeout(this.timer)
     this.timer = null
+    this.frozenAt = null
     this.reference = null
     this.func = null
   }

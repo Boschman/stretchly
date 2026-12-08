@@ -40,6 +40,7 @@ export default {
   naturalBreaksInactivityResetTime: 300000,
   naturalBreaksCheckInterval: 2000,
   breakIdleThreshold: 0,
+  activeTimeGracePeriod: 60000,
   allScreens: true,
   useIdeasFromSettings: false,
   language: 'en',

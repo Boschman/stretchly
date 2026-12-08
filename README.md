@@ -154,7 +154,7 @@ Clicking the *Stretchly* icon in your tray area will display the current status 
 
 <img src="tray.png" height="140">
 
-*Stretchly* is monitoring your idle time, so when you are idle for 5 minutes, breaks will be paused until you return. With *Postpone break if idle for more than* in Preferences, a break that comes due while you have been idle for a shorter time, e.g. while watching a video, waits until you are active again and then comes after the usual postpone time.
+*Stretchly* is monitoring your idle time, so when you are idle for 5 minutes, breaks will be paused until you return. Time until the next break only counts while you are working: once you have not used the keyboard or mouse for a minute, the countdown stops until you are back. With *Postpone break if idle for more than* in Preferences, a break that comes due while you have been idle for a shorter time, e.g. while watching a video, waits until you are active again and then comes after the usual postpone time.
 
 *Stretchly* is also monitoring Do Not Disturb mode, so breaks are paused when DnD mode is On.
 
@@ -321,6 +321,8 @@ To use a different theme for Mini breaks, set `miniBreakColor` in the preference
 
 ### Natural breaks inactivity time [![Advanced Preferences](https://img.shields.io/badge/Advanced_Preferences-✔-success)](#advanced-preferences)
 In the preferences file, set `naturalBreaksInactivityResetTime` to your preferred value (in milliseconds greater than than 20000ms). This is an idle time length, after which *Stretchly* breaks will be paused until the user resumes activity.
+
+Set `activeTimeGracePeriod` in milliseconds: how long you can go without using the keyboard or mouse before the countdown to the next break stops. Default value is `60000` which is 1 minute. Set it to `0` to count all time, as before. This only works while *Monitor system idle time* is enabled in Preferences.
 
 You can also set `naturalBreaksCheckInterval` in milliseconds: how often idle time is checked. A higher number means lower CPU and energy usage, but slightly less responsive detection. Default value is `2000` which is 2 seconds.
 
