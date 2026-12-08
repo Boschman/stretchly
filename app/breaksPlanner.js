@@ -50,9 +50,12 @@ class BreaksPlanner extends EventEmitter {
     this.naturalBreaksManager.on('idleTimeChecked', (idleTime) => {
       const gracePeriod = this.settings.get('activeTimeGracePeriod')
       if (gracePeriod > 0 && idleTime >= gracePeriod && this._isCountingDown) {
+        if (this.scheduler.isFrozen) return
         this.scheduler.freeze()
-      } else {
-        this.scheduler?.unfreeze()
+        log.info('Stretchly: stopping break countdown while away')
+      } else if (this.scheduler?.isFrozen) {
+        this.scheduler.unfreeze()
+        log.info('Stretchly: continuing break countdown')
       }
     })
 
